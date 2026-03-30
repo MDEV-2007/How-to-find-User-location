@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Travel Gallery</title>
+    <style>
+      :root {
+        --bg-1: #05081b;
+        --bg-2: #0e1c3c;
+        --text: #f7f9ff;
+        --muted: rgba(247, 249, 255, 0.72);
+        --card: rgba(15, 25, 42, 0.7);
+        --card-border: rgba(255, 255, 255, 0.12);
+        --accent: #5ad4ff;
+        --accent-2: #fcff6f;
+        --shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+        --radius: 22px;
+        --max: 1140px;
+        --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+      }
+
+      body {
+        font-family: var(--font);
+        color: var(--text);
+        background: radial-gradient(circle at top, rgba(9, 21, 52, 0.96), rgba(2, 5, 14, 1) 75%);
+        overflow-x: hidden;
+      }
+
+      .page {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .container {
+        width: min(100%, var(--max));
+        margin: 0 auto;
+        padding: 0 22px;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .hero {
+        position: relative;
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        align-items: center;
+        gap: 32px;
+        padding: 96px 0 64px;
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=2000&q=70');
+        background-size: cover;
+        background-position: center;
+        filter: brightness(0.55) saturate(1.2);
+        z-index: -2;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.88));
+        z-index: -1;
+      }
+
+      .hero__content {
+        max-width: 550px;
+      }
+
+      .hero__title {
+        font-size: clamp(2.8rem, 5vw, 4.4rem);
+        line-height: 1.05;
+        margin: 0;
+        letter-spacing: -0.03em;
+        text-shadow: 0 18px 60px rgba(0, 0, 0, 0.5);
+      }
+
+      .hero__subtitle {
+        margin: 18px 0 28px;
+        font-size: 1.15rem;
+        line-height: 1.6;
+        color: rgba(247, 249, 255, 0.85);
+      }
+
+      .hero__actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 14px 22px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        cursor: pointer;
+        transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
+      }
+
+      .btn--primary {
+        background: linear-gradient(120deg, var(--accent), var(--accent-2));
+        color: #0b1223;
+        box-shadow: 0 24px 55px rgba(66, 220, 255, 0.34);
+      }
+
+      .btn--primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 28px 70px rgba(66, 220, 255, 0.4);
+      }
+
+      .btn--ghost {
+        background: rgba(255, 255, 255, 0.07);
+        color: rgba(255, 255, 255, 0.88);
+      }
+
+      .btn--ghost:hover {
+        background: rgba(255, 255, 255, 0.14);
+      }
+
+      .hero__meta {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(120px, 1fr));
+        gap: 18px;
+        margin-top: 48px;
+      }
+
+      .meta-card {
+        padding: 18px 16px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 18px;
+        box-shadow: 0 24px 45px rgba(0, 0, 0, 0.35);
+      }
+
+      .meta-card span {
+        display: block;
+        font-size: 0.95rem;
+        color: rgba(247, 249, 255, 0.76);
+      }
+
+      .meta-card h3 {
+        margin: 10px 0 0;
+        font-size: 1.4rem;
+        letter-spacing: -0.02em;
+      }
+
+      .section {
+        padding: 72px 0;
+      }
+
+      .section__header {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: baseline;
+        margin-bottom: 28px;
+      }
+
+      .section__title {
+        font-size: clamp(1.9rem, 4vw, 2.6rem);
+        margin: 0;
+      }
+
+      .section__meta {
+        font-size: 0.95rem;
+        color: rgba(247, 249, 255, 0.7);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 18px;
+      }
+
+      .card-large {
+        position: relative;
+        overflow: hidden;
+        border-radius: 22px;
+        min-height: 260px;
+        background-size: cover;
+        background-position: center;
+        box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+        transition: transform 260ms ease;
+      }
+
+      .card-large:hover {
+        transform: translateY(-5px);
+      }
+
+      .card-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(0deg, rgba(1, 3, 11, 0.85), rgba(1, 3, 11, 0.12));
+        opacity: 1;
+      }
+
+      .card-content {
+        position: absolute;
+        bottom: 18px;
+        left: 18px;
+        right: 18px;
+        color: rgba(255, 255, 255, 0.93);
+        z-index: 2;
+      }
+
+      .card-content h3 {
+        margin: 0;
+        font-size: 1.6rem;
+      }
+
+      .card-content p {
+        margin: 10px 0 0;
+        font-size: 0.95rem;
+        color: rgba(255, 255, 255, 0.82);
+        line-height: 1.55;
+      }
+
+      .map {
+        position: relative;
+        overflow: hidden;
+        border-radius: 26px;
+        box-shadow: var(--shadow);
+        min-height: 420px;
+        background: url('https://images.unsplash.com/photo-1505761671935-60b3a7427bad?auto=format&fit=crop&w=2000&q=70') center/cover no-repeat;
+      }
+
+      .map::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.35);
+      }
+
+      .map__marker {
+        position: absolute;
+        width: 46px;
+        height: 46px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.9);
+        border: 2px solid rgba(90, 212, 255, 0.85);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        display: grid;
+        place-items: center;
+        color: #0d1b2a;
+        font-weight: 700;
+        text-shadow: 0 2px 5px rgba(255, 255, 255, 0.7);
+        transition: transform 200ms ease, box-shadow 200ms ease, background 200ms ease;
+      }
+
+      .map__marker--active {
+        transform: scale(1.12);
+        box-shadow: 0 16px 40px rgba(66, 220, 255, 0.65);
+        background: rgba(90, 212, 255, 0.96);
+      }
+
+      .map__marker::after {
+        content: "";
+        position: absolute;
+        bottom: -15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 9px;
+        height: 15px;
+        background: rgba(90, 212, 255, 0.9);
+        border-radius: 999px;
+        filter: blur(0.6px);
+      }
+
+      .map__marker[data-place="rio"] {
+        top: 28%;
+        left: 73%;
+      }
+
+      .map__marker[data-place="santorini"] {
+        top: 24%;
+        left: 52%;
+      }
+
+      .map__marker[data-place="kyoto"] {
+        top: 35%;
+        left: 86%;
+      }
+
+      .map__marker[data-place="banff"] {
+        top: 24%;
+        left: 26%;
+      }
+
+      .map__marker[data-place="capetown"] {
+        top: 60%;
+        left: 45%;
+      }
+
+      .map__marker[data-place="santorini"] span,
+      .map__marker[data-place="rio"] span,
+      .map__marker[data-place="kyoto"] span,
+      .map__marker[data-place="banff"] span,
+      .map__marker[data-place="capetown"] span {
+        font-size: 0.65rem;
+      }
+
+      .inspiration {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+      }
+
+      .inspiration__item {
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+        transition: transform 260ms ease;
+      }
+
+      .inspiration__item:hover {
+        transform: translateY(-4px);
+      }
+
+      .inspiration__item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .inspiration__meta {
+        position: absolute;
+        left: 14px;
+        bottom: 14px;
+        padding: 12px 14px;
+        background: rgba(0, 0, 0, 0.42);
+        border-radius: 999px;
+        color: rgba(255, 255, 255, 0.92);
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      footer {
+        margin-top: 80px;
+        padding: 40px 0 28px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .footer-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 18px;
+      }
+
+      .footer-col h4 {
+        margin: 0 0 14px;
+        font-size: 1.05rem;
+      }
+
+      .footer-col a {
+        display: block;
+        margin: 8px 0;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.92rem;
+        transition: color 160ms ease;
+      }
+
+      .footer-col a:hover {
+        color: rgba(255, 255, 255, 0.95);
+      }
+
+      .footer-note {
+        margin-top: 32px;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      @media (max-width: 880px) {
+        .hero {
+          grid-template-columns: 1fr;
+          padding-top: 72px;
+        }
+
+        .hero__meta {
+          grid-template-columns: repeat(2, minmax(130px, 1fr));
+        }
+
+        .map {
+          min-height: 360px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .hero {
+          padding-top: 64px;
+        }
+
+        .hero__meta {
+          grid-template-columns: 1fr;
+        }
+
+        .map {
+          min-height: 300px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <main class="container">
+        <section class="hero" aria-label="Hero">
+          <div class="hero__content">
+            <h1 class="hero__title">Travel Beautifully.</h1>
+            <p class="hero__subtitle">
+              Explore the world with a gallery-inspired experience. Discover stunning destinations, plan your next escape, and be inspired by breathtaking travel photography.
+            </p>
+
+            <div class="hero__actions">
+              <button class="btn btn--primary" id="refreshBtn" type="button">Find My Location</button>
+              <a class="btn btn--ghost" href="#top-destinations">Explore Destinations</a>
+            </div>
+
+            <div class="hero__meta">
+              <div class="meta-card">
+                <span>Featured</span>
+                <h3>65+ Destinations</h3>
+              </div>
+              <div class="meta-card">
+                <span>Image Gallery</span>
+                <h3>1200+ Photos</h3>
+              </div>
+              <div class="meta-card">
+                <span>Curated</span>
+                <h3>Travel Inspiration</h3>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero__visual">
+            <div class="card-large" style="background-image: url('https://images.unsplash.com/photo-1526772662000-3f88f10405ff?auto=format&fit=crop&w=1400&q=70');">
+              <div class="card-overlay"></div>
+              <div class="card-content">
+                <h3>Alpine Serenity</h3>
+                <p>Find quiet mountain escapes, hiking trails, and panoramic views.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="top-destinations">
+          <div class="section__header">
+            <h2 class="section__title">Top Destinations</h2>
+            <p class="section__meta">Hand-picked locations that feel like paradise.</p>
+          </div>
+
+          <div id="topDestinationsGrid" class="grid"></div>
+        </section>
+
+        <section class="section">
+          <div class="section__header">
+            <h2 class="section__title">Places You Must Visit</h2>
+            <p class="section__meta">Stories from the world’s most awe-inspiring locations.</p>
+          </div>
+
+          <div id="mustVisitGrid" class="grid"></div>
+        </section>
+
+        <section class="section">
+          <div class="section__header">
+            <h2 class="section__title">World Travel Map</h2>
+            <p class="section__meta">Spot the must-visit destinations highlighted across the globe.</p>
+          </div>
+
+          <div class="map" aria-label="World map with travel highlights">
+            <span class="map__marker" data-place="banff">Banff</span>
+            <span class="map__marker" data-place="santorini">Santorini</span>
+            <span class="map__marker" data-place="kyoto">Kyoto</span>
+            <span class="map__marker" data-place="rio">Rio</span>
+            <span class="map__marker" data-place="capetown">Cape Town</span>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section__header">
+            <h2 class="section__title">Travel Inspiration</h2>
+            <p class="section__meta">Browse curated imagery to spark your next adventure.</p>
+          </div>
+
+          <div id="inspirationGrid" class="inspiration"></div>
+        </section>
+      </main>
+
+      <footer class="container">
+        <div class="footer-grid">
+          <div class="footer-col">
+            <h4>Explore</h4>
+            <a href="#top-destinations">Top Destinations</a>
+            <a href="#">Travel Guides</a>
+            <a href="#">Photography Tips</a>
+          </div>
+          <div class="footer-col">
+            <h4>About</h4>
+            <a href="#">Our Story</a>
+            <a href="#">Team</a>
+            <a href="#">Contact</a>
+          </div>
+          <div class="footer-col">
+            <h4>Resources</h4>
+            <a href="#">Blog</a>
+            <a href="#">News</a>
+            <a href="#">Help Center</a>
+          </div>
+        </div>
+
+        <p class="footer-note">© 2026 Travel Gallery. Crafted for wanderers and dreamers.</p>
+      </footer>
+    </div>
+
+    <script>
+      const statusMessage = document.getElementById('statusMessage');
+      const refreshBtn = document.getElementById('refreshBtn');
+      const topDestinationsGrid = document.getElementById('topDestinationsGrid');
+      const mustVisitGrid = document.getElementById('mustVisitGrid');
+      const inspirationGrid = document.getElementById('inspirationGrid');
+      const mapMarkers = Array.from(document.querySelectorAll('.map__marker'));
+
+      function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+      }
+
+      function setStatus(message, isError) {
+        if (!statusMessage) return;
+        statusMessage.textContent = message;
+        statusMessage.classList.toggle('error', Boolean(isError));
+      }
+
+      function createDestinationCard(dest) {
+        const article = document.createElement('article');
+        article.className = 'card-large';
+        article.style.backgroundImage = `url('${dest.image}')`;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'card-overlay';
+
+        const content = document.createElement('div');
+        content.className = 'card-content';
+
+        const title = document.createElement('h3');
+        title.textContent = dest.title;
+
+        const subtitle = document.createElement('p');
+        subtitle.textContent = dest.subtitle || '';
+
+        content.appendChild(title);
+        content.appendChild(subtitle);
+
+        article.appendChild(overlay);
+        article.appendChild(content);
+
+        return article;
+      }
+
+      function createInspirationCard(item) {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'inspiration__item';
+
+        const img = document.createElement('img');
+        img.src = item.image;
+        img.alt = item.title || 'Travel inspiration';
+
+        const meta = document.createElement('div');
+        meta.className = 'inspiration__meta';
+        meta.textContent = item.title || '';
+
+        wrapper.appendChild(img);
+        wrapper.appendChild(meta);
+        return wrapper;
+      }
+
+      function highlightMapMarkers(places = []) {
+        mapMarkers.forEach((marker) => {
+          const placeId = marker.dataset.place;
+          marker.classList.toggle('map__marker--active', places.includes(placeId));
+        });
+      }
+
+      function renderRecommendations(recommendations) {
+        if (!recommendations) return;
+
+        const { top, must_visit, inspiration, markers } = recommendations;
+
+        if (topDestinationsGrid) {
+          topDestinationsGrid.innerHTML = '';
+          (top || []).forEach((dest) => topDestinationsGrid.appendChild(createDestinationCard(dest)));
+        }
+
+        if (mustVisitGrid) {
+          mustVisitGrid.innerHTML = '';
+          (must_visit || []).forEach((dest) => mustVisitGrid.appendChild(createDestinationCard(dest)));
+        }
+
+        if (inspirationGrid) {
+          inspirationGrid.innerHTML = '';
+          (inspiration || []).forEach((item) => inspirationGrid.appendChild(createInspirationCard(item)));
+        }
+
+        highlightMapMarkers(markers);
+      }
+
+      function sendLocation(lat, lon) {
+        const csrfToken = getCookie('csrftoken');
+        setStatus('Finding recommendations for your area…', false);
+
+        fetch('/location/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken || '',
+          },
+          body: JSON.stringify({ latitude: lat, longitude: lon }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            setStatus('Enjoy these travel inspirations based on your location!', false);
+            renderRecommendations(data.recommendations);
+          })
+          .catch((err) => {
+            setStatus(`Unable to load recommendations: ${err.message}`, true);
+          })
+          .finally(() => {
+            refreshBtn.disabled = false;
+          });
+      }
+
+      function requestLocation() {
+        refreshBtn.disabled = true;
+        setStatus('Detecting your location…', false);
+
+        if (!navigator.geolocation) {
+          setStatus('Geolocation is not supported by your browser.', true);
+          refreshBtn.disabled = false;
+          return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            sendLocation(latitude, longitude);
+          },
+          (error) => {
+            let message = 'Failed to get location.';
+            if (error.code === error.PERMISSION_DENIED) {
+              message = 'Permission denied. Please allow location access to personalize recommendations.';
+            } else if (error.code === error.POSITION_UNAVAILABLE) {
+              message = 'Position unavailable. Try again.';
+            } else if (error.code === error.TIMEOUT) {
+              message = 'Timed out waiting for location.';
+            }
+            setStatus(message, true);
+            refreshBtn.disabled = false;
+          },
+          { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+        );
+      }
+
+      refreshBtn?.addEventListener('click', requestLocation);
+      document.addEventListener('DOMContentLoaded', requestLocation);
+    </script>
+  </body>
+</html>
